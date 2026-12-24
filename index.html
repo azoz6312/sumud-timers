@@ -108,7 +108,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,5vw,40px);lin
 .form-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:720px){.form-grid.three{grid-template-columns:1.5fr 1fr 1fr}}
 label.field{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}
-input[type=text],input[type=datetime-local],input[type=file],select,textarea{
+input[type=text],input[type=number],input[type=datetime-local],input[type=file],select,textarea{
   width:100%;min-width:0;padding:11px 13px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-solid);color:var(--text)}
 input[type=datetime-local]{color-scheme:dark}
 input[type=datetime-local]::-webkit-calendar-picker-indicator{filter:invert(.85);cursor:pointer}
@@ -198,6 +198,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
 .menu{position:absolute;top:56px;right:0;width:min(340px,calc(100vw - 28px));max-height:min(76vh,660px);overflow:auto;padding:16px;border-radius:20px;background:var(--panel-solid);border:1px solid var(--line-2);box-shadow:0 24px 60px rgba(0,0,0,.6);display:grid;gap:18px;animation:menuIn .25s ease both}
 .menu[hidden]{display:none}
 [hidden]{display:none!important}
+.dur-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:520px){.dur-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dur-preview{margin:0;font-size:14px;font-weight:700;color:var(--gold-2);background:var(--gold-soft);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;line-height:1.7}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .menu-sec{display:grid;gap:8px;min-width:0}
 .menu h3{margin:0;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}
@@ -309,18 +312,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
             </select>
           </label>
         </div>
-        <div class="form-grid three">
-          <label class="field">أيام من الآن
-            <input type="number" id="dDays" min="0" max="3650" step="1" inputmode="numeric" value="0">
+        <div class="form-grid dur-grid">
+          <label class="field">أيام
+            <input type="number" id="dDays" min="0" step="1" inputmode="numeric" value="0">
           </label>
           <label class="field">ساعات
-            <input type="number" id="dHours" min="0" max="8760" step="1" inputmode="numeric" value="0">
+            <input type="number" id="dHours" min="0" step="1" inputmode="numeric" value="0">
           </label>
           <label class="field">دقائق
-            <input type="number" id="dMins" min="0" max="525600" step="1" inputmode="numeric" value="0">
+            <input type="number" id="dMins" min="0" step="1" inputmode="numeric" value="0">
+          </label>
+          <label class="field">ثواني
+            <input type="number" id="dSecs" min="0" step="1" inputmode="numeric" value="0">
           </label>
         </div>
-        <p class="hint">حدّد المدة بنفسك، أو اكتب التاريخ والوقت فوق. إذا كتبت مدة، تنحسب من الآن وتغلب على التاريخ.</p>
+        <p class="dur-preview" id="durPreview" hidden></p>
+        <p class="hint">حدّد المدة من الآن، أو اكتب التاريخ والوقت مباشرة. إذا كتبت مدة، تغلب على التاريخ.</p>
         <div id="customBox" hidden>
           <label class="field">ملف الصوت (حتى 1.5 ميغابايت، mp3 أو wav أو ogg)
             <input type="file" id="dFile" accept="audio/*">
@@ -1234,6 +1241,8 @@ async function addCountdown() {
   $('#dDays').value = '0';
   $('#dHours').value = '0';
   $('#dMins').value = '0';
+  $('#dSecs').value = '0';
+  syncDurationToDate();
   $('#dSound').value = 'bell';
   $('#dFile').value = '';
   toggleCustom();
@@ -1431,13 +1440,33 @@ $('#btnApplyUpd').addEventListener('click', applyUpdate);
 // المدة اللي يكتبها المستخدم بالأيام والساعات والدقائق (بالملّي ثانية)
 function durationMs() {
   const num = id => Math.max(0, Math.floor(Number($('#' + id).value) || 0));
-  return (num('dDays') * 86400 + num('dHours') * 3600 + num('dMins') * 60) * 1000;
+  return (num('dDays') * 86400 + num('dHours') * 3600 + num('dMins') * 60 + num('dSecs')) * 1000;
+}
+// يكتب المدة بشكل مقروء، مثل: يومين و3 ساعات و10 دقائق
+function fmtDuration(ms) {
+  let s = Math.round(ms / 1000);
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); s %= 60;
+  const parts = [];
+  if (d) parts.push(d + (d === 1 ? ' يوم' : d === 2 ? ' يومين' : ' أيام'));
+  if (h) parts.push(h + (h === 1 ? ' ساعة' : h === 2 ? ' ساعتين' : ' ساعات'));
+  if (m) parts.push(m + (m === 1 ? ' دقيقة' : m === 2 ? ' دقيقتين' : ' دقائق'));
+  if (s) parts.push(s + (s === 1 ? ' ثانية' : s === 2 ? ' ثانيتين' : ' ثواني'));
+  return parts.join(' و ');
 }
 function syncDurationToDate() {
   const ms = durationMs();
-  if (ms > 0) $('#dDate').value = toLocalInput(Date.now() + ms);
+  const p = $('#durPreview');
+  if (ms > 0) {
+    $('#dDate').value = toLocalInput(Date.now() + ms);
+    p.textContent = 'يوصل بعد ' + fmtDuration(ms) + '، يعني ' + new Date(Date.now() + ms).toLocaleString('ar-SA', { dateStyle: 'medium', timeStyle: 'short' });
+    p.hidden = false;
+  } else {
+    p.hidden = true;
+  }
 }
-['dDays', 'dHours', 'dMins'].forEach(id => $('#' + id).addEventListener('input', syncDurationToDate));
+['dDays', 'dHours', 'dMins', 'dSecs'].forEach(id => $('#' + id).addEventListener('input', syncDurationToDate));
 
 /* ---------- الإقلاع ---------- */
 load();
