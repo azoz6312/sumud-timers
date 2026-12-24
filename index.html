@@ -241,13 +241,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
       </div>
     </section>
     <section class="menu-sec">
-      <h3>لون الواجهة</h3>
+      <h3>لون الخلفية</h3>
       <div class="swatches">
-        <button class="swatch" type="button" data-pal="gold" style="--c:#f2c15a" aria-label="ذهبي"></button>
-        <button class="swatch" type="button" data-pal="rose" style="--c:#ff8fa3" aria-label="وردي"></button>
-        <button class="swatch" type="button" data-pal="violet" style="--c:#a78bfa" aria-label="بنفسجي"></button>
-        <button class="swatch" type="button" data-pal="teal" style="--c:#4fd1c5" aria-label="فيروزي"></button>
+        <button class="swatch" type="button" data-bg="#070a12" style="--c:#070a12" aria-label="ليلي"></button>
+        <button class="swatch" type="button" data-bg="#0b0b0f" style="--c:#0b0b0f" aria-label="فحمي"></button>
+        <button class="swatch" type="button" data-bg="#06161a" style="--c:#06161a" aria-label="أخضر داكن"></button>
+        <button class="swatch" type="button" data-bg="#150a1f" style="--c:#150a1f" aria-label="بنفسجي داكن"></button>
+        <button class="swatch" type="button" data-bg="#0a1230" style="--c:#0a1230" aria-label="أزرق ليلي"></button>
       </div>
+      <label class="field">لون مخصص<input type="color" id="bgPick" value="#070a12"></label>
+      <p class="menu-note" id="bgNote" hidden>اختار لون غامق حتى يبقى النص واضح.</p>
     </section>
     <section class="menu-sec">
       <h3>التحديثات</h3>
@@ -1329,7 +1332,6 @@ $('#upForm').addEventListener('submit', e => { e.preventDefault(); addCountup();
 
 /* ---------- الملف الشخصي والقائمة والألوان ---------- */
 const PROFILE_KEY = 'timers_profile';
-const PALETTES = { gold: ['#f2c15a', '#ffdf8a'], rose: ['#ff8fa3', '#ffc2cc'], violet: ['#a78bfa', '#d6c7ff'], teal: ['#4fd1c5', '#8ef0e6'] };
 let profile = {};
 try { profile = JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}; } catch (e) {}
 function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} }
@@ -1342,19 +1344,29 @@ function paintProfile() {
   $('#greet').hidden = !n;
   $('#greet').textContent = n ? `مرحباً ${n}، خلّنا نصمد اليوم` : '';
 }
-function applyPalette(name) {
-  const key = PALETTES[name] ? name : 'gold';
-  const [a, b] = PALETTES[key];
-  const st = document.documentElement.style;
-  st.setProperty('--gold', a);
-  st.setProperty('--gold-2', b);
-  document.querySelectorAll('[data-pal]').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.pal === key)));
+// لون الخلفية: يقبل الألوان الغامقة فقط، عشان النص يبقى واضح
+function bgLum(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+}
+function applyBg(hex) {
+  const ok = /^#[0-9a-f]{6}$/i.test(hex || '') && bgLum(hex) < 0.22;
+  const c = ok ? hex.toLowerCase() : '#070a12';
+  document.documentElement.style.setProperty('--ink', c);
+  $('#bgPick').value = c;
+  document.querySelectorAll('[data-bg]').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.bg === c)));
 }
 $('#pName').value = profile.name || '';
 $('#pName').addEventListener('input', e => { profile.name = e.target.value.slice(0, 24); saveProfile(); paintProfile(); });
-document.querySelectorAll('[data-pal]').forEach(s => s.addEventListener('click', () => {
-  profile.pal = s.dataset.pal; saveProfile(); applyPalette(profile.pal);
+document.querySelectorAll('[data-bg]').forEach(s => s.addEventListener('click', () => {
+  profile.bg = s.dataset.bg; saveProfile(); applyBg(profile.bg);
 }));
+$('#bgPick').addEventListener('input', e => {
+  const v = e.target.value;
+  const dark = bgLum(v) < 0.22;
+  $('#bgNote').hidden = dark;
+  if (dark) { profile.bg = v; saveProfile(); applyBg(v); }
+});
 $('#btnLogin').addEventListener('click', () => { const n = $('#loginNote'); n.hidden = !n.hidden; });
 
 const menuBtn = $('#menuBtn'), menu = $('#menu');
@@ -1416,7 +1428,7 @@ $('#dDate').min = toLocalInput(boot);
 dailyQuote();
 applyFx();
 paintProfile();
-applyPalette(profile.pal);
+applyBg(profile.bg);
 render();
 save();
 tick();
