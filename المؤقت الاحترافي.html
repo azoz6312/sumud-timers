@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#08090d">
+    <title>لوحة متابعة الوقت والصمود الاحترافية</title>
+    <!-- تحميل مكتبة Tailwind CSS للتصميم العصري المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+        }
+
+        * {
+            font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+            box-sizing: border-box;
+        }
+
+        /* فرض الخلفية الداكنة ومنع متصفحات الجوال من قلبها للون الأبيض */
+        html, body {
+            background-color: #08090d !important;
+            color: #f1f5f9 !important;
+        }
+
+        body {
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(0, 242, 96, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(120, 119, 198, 0.05) 0%, transparent 60%) !important;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* تأثير الزجاج الضبابي الفاخر (Glassmorphism) */
+        .glass-card {
+            background: rgba(18, 22, 32, 0.85) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        /* تنسيق حقول الإدخال الزجاجية */
+        .glass-input {
+            background: rgba(10, 13, 20, 0.9) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ffffff !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-input:focus {
+            border-color: #00f2fe;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.35);
+            outline: none;
+            background: rgba(10, 13, 20, 1) !important;
+        }
+
+        /* أيقونة التقويم باللون الأبيض */
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+            opacity: 0.8;
+            transition: 0.2s;
+        }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* أزرار تفاعلية بإضاءة نيون */
+        .btn-neon-cyan {
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            color: #040914 !important;
+            font-weight: 800;
+            box-shadow: 0 4px 20px rgba(0, 242, 254, 0.35);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-neon-cyan:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(0, 242, 254, 0.5);
+        }
+
+        .btn-neon-green {
+            background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+            color: #040914 !important;
+            font-weight: 800;
+            box-shadow: 0 4px 20px rgba(0, 176, 155, 0.35);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-neon-green:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 8px 25px rgba(0, 176, 155, 0.5);
+        }
+
+        /* تدرج الألوان النيون للأرقام والعناوين */
+        .text-gradient-cyan {
+            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.3));
+        }
+
+        .text-gradient-green {
+            background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(0, 176, 155, 0.3));
+        }
+
+        /* زر الحذف التفاعلي بالدوران */
+        .btn-delete {
+            background: rgba(255, 75, 92, 0.12);
+            border: 1px solid rgba(255, 75, 92, 0.3);
+            color: #ff4b5c;
+            transition: all 0.3s ease;
+        }
+
+        .btn-delete:hover {
+            background: #ff4b5c;
+            color: #ffffff;
+            transform: rotate(90deg) scale(1.15);
+            box-shadow: 0 0 20px rgba(255, 75, 92, 0.5);
+        }
+
+        /* حركة ظهور التنبيهات الداخلية */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in {
+            animation: fadeInDown 0.3s ease forwards;
+        }
+
+        /* طبقة تساقط الثلج والجزيئات السحرية */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="py-10 px-4 md:px-8 flex flex-col items-center">
+
+    <!-- لوحة تساقط الثلج والضباب السحري -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- حاوية رئيسية -->
+    <div class="w-full max-w-7xl flex flex-col xl:flex-row justify-center items-start gap-8 relative z-10">
+
+        <!-- القسم الأساسي للعدادات -->
+        <div class="w-full max-w-4xl space-y-8 shrink-0">
+
+            <!-- العنوان الرئيسي -->
+            <header class="text-center space-y-2">
+                <h1 class="text-3xl md:text-4xl font-black text-gradient-cyan tracking-wide">
+                    لوحة متابعة الوقت والصمود
+                </h1>
+                <p class="text-slate-400 text-sm md:text-base font-medium">
+                    تتبع مواعيدك وأحداثك القادمة، واقضِ على العادات بمتابعة أيام صمودك بدقة بالغة.
+                </p>
+            </header>
+
+            <!-- شريط الحكمة والعبارات الملهمة التفاعلي -->
+            <div class="glass-card p-4 rounded-2xl flex items-center justify-between gap-3 text-center border-cyan-500/20">
+                <div class="flex items-center gap-3 text-sm md:text-base text-cyan-200 font-semibold mx-auto">
+                    <svg class="w-5 h-5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <span id="quoteText">جاري تحميل عبارة اليوم...</span>
+                </div>
+                <button onclick="fetchNewQuote()" title="جلب حكمة أخرى" class="text-xs bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 px-3 py-1.5 rounded-lg transition duration-300 flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>تغيير</span>
+                </button>
+            </div>
+
+            <!-- شريط تصدير واستيراد البيانات -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="exportData()" class="glass-card text-slate-200 hover:text-white px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition duration-300 cursor-pointer">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>تصدير البيانات</span>
+                </button>
+                <button onclick="document.getElementById('importFileInput').click()" class="glass-card text-slate-200 hover:text-white px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition duration-300 cursor-pointer">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span>استيراد البيانات</span>
+                </button>
+                <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importData(event)">
+            </div>
+
+            <!-- رسالة التنبيه العامة للتصدير والاستيراد -->
+            <div id="globalNotification" class="hidden glass-card border-emerald-500/30 text-emerald-400 p-4 rounded-xl text-center font-bold text-sm animate-fade-in"></div>
+
+            <!-- 1. قسم العد التنازلي -->
+            <section class="space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <h2 class="text-xl font-bold text-slate-200">العداد التنازلي (للمواعيد والأحداث)</h2>
+                </div>
+
+                <!-- بطاقة إضافة عداد تنازلي -->
+                <div class="glass-card p-6 rounded-2xl space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-400">اسم الهدف أو الموعد</label>
+                            <input type="text" id="downTitle" placeholder="مثال: اختبار، سفر، موعد..." class="w-full glass-input px-4 py-3 rounded-xl text-sm">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-400">تاريخ ووقت الانتهاء</label>
+                            <input type="datetime-local" id="downDate" onclick="this.showPicker && this.showPicker()" class="w-full glass-input px-4 py-3 rounded-xl text-sm">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-400">نغمة التنبيه الصوتية</label>
+                            <select id="soundSelect" onchange="toggleCustomSoundInput()" class="w-full glass-input px-4 py-3 rounded-xl text-sm cursor-pointer">
+                                <option value="bell">جرس تنبيه (افتراضي)</option>
+                                <option value="digital">نغمة رقمية حادة</option>
+                                <option value="calm">نغمة هادئة</option>
+                                <option value="custom">رفع صوت من جهازي...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- حقل اختيار الصوت المخصص -->
+                    <div id="customSoundBox" class="hidden space-y-2 pt-2 border-t border-slate-800/60">
+                        <label class="block text-xs font-bold text-cyan-400">اختر ملف الصوت من جهازك (.mp3 / .wav)</label>
+                        <input type="file" id="customAudioFile" accept="audio/*" class="w-full glass-input px-4 py-2.5 rounded-xl text-sm">
+                    </div>
+
+                    <!-- رسالة الخطأ الداخلية للعد التنازلي -->
+                    <div id="downError" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-xl text-center text-sm font-bold animate-fade-in"></div>
+
+                    <button onclick="createCountdownTimer()" class="w-full btn-neon-cyan py-3.5 rounded-xl text-base tracking-wide cursor-pointer">
+                        إضافة عداد تنازلي
+                    </button>
+                </div>
+
+                <!-- قائمة العدادات التنازلية -->
+                <div id="countdownContainer" class="space-y-4"></div>
+            </section>
+
+            <!-- 2. قسم العد التصاعدي (الصمود) -->
+            <section class="space-y-4 pt-4">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                    <h2 class="text-xl font-bold text-slate-200">العداد التصاعدي (لقوة الصمود)</h2>
+                </div>
+
+                <!-- بطاقة إضافة عداد تصاعدي -->
+                <div class="glass-card p-6 rounded-2xl space-y-4">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-400">اسم الهدف أو العادة</label>
+                        <input type="text" id="upTitle" placeholder="مثال: ترك السكر، الالتزام بالرياضة..." class="w-full glass-input px-4 py-3 rounded-xl text-sm">
+                    </div>
+
+                    <!-- رسالة الخطأ الداخلية للعد التصاعدي -->
+                    <div id="upError" class="hidden bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-xl text-center text-sm font-bold animate-fade-in"></div>
+
+                    <button onclick="createCountupTimer()" class="w-full btn-neon-green py-3.5 rounded-xl text-base tracking-wide cursor-pointer">
+                        بدء
+                    </button>
+                </div>
+
+                <!-- قائمة العدادات التصاعدية -->
+                <div id="countupContainer" class="space-y-4"></div>
+            </section>
+
+        </div>
+
+        <!-- قسم المذكرة والملاحظات السريعة في الجهة اليسرى -->
+        <aside class="w-full max-w-4xl xl:max-w-xs space-y-4 xl:sticky xl:top-10 shrink-0">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <h2 class="text-lg font-bold text-slate-200">مفكرة سريعة</h2>
+                </div>
+                <span id="noteSaveStatus" class="text-[11px] font-semibold text-emerald-400 opacity-0 transition-opacity duration-300">تم الحفظ ✓</span>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl space-y-3 border-purple-500/20">
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    دوّن هنا أهدافك، أفكارك، أو أي ملاحظات سريعة تهمك، تُحفظ تلقائياً وتُرفق عند التصدير.
+                </p>
+                <textarea 
+                    id="quickNotesInput" 
+                    rows="14" 
+                    oninput="autoSaveNotes()" 
+                    placeholder="اكتب ملاحظاتك هنا..." 
+                    class="w-full glass-input p-3.5 rounded-xl text-sm leading-relaxed resize-y min-h-[220px] focus:border-purple-400 focus:shadow-[0_0_15px_rgba(192,132,252,0.25)]"
+                ></textarea>
+                <div class="flex justify-end">
+                    <button onclick="clearNotes()" class="text-xs text-slate-400 hover:text-red-400 transition px-2 py-1 rounded cursor-pointer">
+                        مسح المحتوى
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        // مصفوفات تخزين البيانات في المتصفح
+        let downTimers = JSON.parse(localStorage.getItem('user_down_timers')) || [];
+        let upTimers = JSON.parse(localStorage.getItem('user_up_timers')) || [];
+        let userNotes = localStorage.getItem('user_quick_notes') || '';
+        let noteSaveTimeout = null;
+
+        // تهيئة المذكرة عند فتح الصفحة
+        function initNotes() {
+            const notesInput = document.getElementById('quickNotesInput');
+            if (notesInput) {
+                notesInput.value = userNotes;
+            }
+        }
+
+        // الحفظ التلقائي للمذكرة أثناء الكتابة
+        function autoSaveNotes() {
+            const notesInput = document.getElementById('quickNotesInput');
+            if (!notesInput) return;
+            userNotes = notesInput.value;
+            localStorage.setItem('user_quick_notes', userNotes);
+
+            const statusEl = document.getElementById('noteSaveStatus');
+            if (statusEl) {
+                statusEl.classList.remove('opacity-0');
+                clearTimeout(noteSaveTimeout);
+                noteSaveTimeout = setTimeout(() => {
+                    statusEl.classList.add('opacity-0');
+                }, 1500);
+            }
+        }
+
+        // مسح محتوى المذكرة
+        function clearNotes() {
+            const notesInput = document.getElementById('quickNotesInput');
+            if (!notesInput || !notesInput.value.trim()) return;
+            notesInput.value = '';
+            autoSaveNotes();
+            showGlobalNotification('تم مسح المذكرة.');
+        }
+
+        // ضبط التاريخ والوقت الحالي كقيمة افتراضية ظاهرة في الحقل
+        function setInitialDateTime() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+
+            const formatted = `${year}-${month}-${day}T${hours}:${minutes}`;
+            const dateInput = document.getElementById('downDate');
+            if (dateInput) {
+                dateInput.value = formatted;
+                dateInput.min = formatted;
+            }
+        }
+
+        // إظهار أو إخفاء حقل رفع الملف الصوتي الخاص
+        function toggleCustomSoundInput() {
+            const selectVal = document.getElementById('soundSelect').value;
+            const customBox = document.getElementById('customSoundBox');
+            if (selectVal === 'custom') {
+                customBox.classList.remove('hidden');
+            } else {
+                customBox.classList.add('hidden');
+            }
+        }
+
+        // حفظ العدادات في الذاكرة المحلية للمتصفح
+        function saveToStorage() {
+            localStorage.setItem('user_down_timers', JSON.stringify(downTimers));
+            localStorage.setItem('user_up_timers', JSON.stringify(upTimers));
+        }
+
+        // عرض رسالة تنبيه خطأ داخل الصفحة بدون نوافذ منبثقة
+        function showInlineError(elementId, message) {
+            const errorBox = document.getElementById(elementId);
+            errorBox.innerText = message;
+            errorBox.classList.remove('hidden');
+            setTimeout(() => {
+                errorBox.classList.add('hidden');
+            }, 4000);
+        }
+
+        // عرض رسالة نجاح عامة داخل الصفحة
+        function showGlobalNotification(message) {
+            const box = document.getElementById('globalNotification');
+            box.innerText = message;
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.add('hidden');
+            }, 4500);
+        }
+
+        // تشغيل النغمة الصوتية المختارة عند انتهاء العداد التنازلي
+        function playAlarm(soundType, customAudioBase64) {
+            if (soundType === 'custom' && customAudioBase64) {
+                const audio = new Audio(customAudioBase64);
+                audio.play().catch(err => console.log('تعذر تشغيل الصوت المخصص:', err));
+                return;
+            }
+
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                let freq = 880;
+                let type = 'triangle';
+
+                if (soundType === 'digital') {
+                    freq = 1200;
+                    type = 'square';
+                } else if (soundType === 'calm') {
+                    freq = 440;
+                    type = 'sine';
+                }
+
+                let count = 0;
+                const timerInterval = setInterval(() => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.25);
+                    count++;
+                    if (count >= 4) clearInterval(timerInterval);
+                }, 350);
+            } catch (e) {
+                console.log('تنبيه صوتي:', e);
+            }
+        }
+
+        // 1. إنشاء عداد تنازلي جديد
+        function createCountdownTimer() {
+            const titleInput = document.getElementById('downTitle');
+            const title = titleInput.value.trim();
+            const dateVal = document.getElementById('downDate').value;
+            const soundType = document.getElementById('soundSelect').value;
+            const customFileInput = document.getElementById('customAudioFile');
+
+            if (!title) {
+                showInlineError('downError', 'يرجى كتابة اسم الهدف أولاً.');
+                titleInput.focus();
+                return;
+            }
+
+            if (!dateVal) {
+                showInlineError('downError', 'يرجى تحديد تاريخ ووقت الانتهاء.');
+                return;
+            }
+
+            const targetTime = new Date(dateVal).getTime();
+            if (targetTime <= Date.now()) {
+                showInlineError('downError', 'يرجى اختيار تاريخ ووقت في المستقبل للعد التنازلي.');
+                return;
+            }
+
+            if (soundType === 'custom' && customFileInput.files.length > 0) {
+                const file = customFileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    storeCountdownTimer(title, targetTime, soundType, e.target.result);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                storeCountdownTimer(title, targetTime, soundType, null);
+            }
+        }
+
+        function storeCountdownTimer(title, targetTime, soundType, customAudio) {
+            downTimers.push({
+                id: Date.now(),
+                title: title,
+                target: targetTime,
+                soundType: soundType,
+                customAudio: customAudio,
+                alerted: false
+            });
+
+            saveToStorage();
+            document.getElementById('downTitle').value = '';
+            document.getElementById('soundSelect').value = 'bell';
+            document.getElementById('customSoundBox').classList.add('hidden');
+            document.getElementById('customAudioFile').value = '';
+            setInitialDateTime();
+            renderTimers();
+        }
+
+        // 2. إنشاء عداد تصاعدي جديد (يبدأ فوراً من صفر مطلق)
+        function createCountupTimer() {
+            const titleInput = document.getElementById('upTitle');
+            const title = titleInput.value.trim();
+
+            if (!title) {
+                showInlineError('upError', 'يرجى كتابة اسم الهدف أولاً.');
+                titleInput.focus();
+                return;
+            }
+
+            const startTime = Date.now();
+
+            upTimers.push({
+                id: Date.now(),
+                title: title,
+                start: startTime
+            });
+
+            saveToStorage();
+            titleInput.value = '';
+            renderTimers();
+        }
+
+        // حذف عداد تنازلي
+        function deleteDownTimer(id) {
+            downTimers = downTimers.filter(t => t.id !== id);
+            saveToStorage();
+            renderTimers();
+        }
+
+        // حذف عداد تصاعدي
+        function deleteUpTimer(id) {
+            upTimers = upTimers.filter(t => t.id !== id);
+            saveToStorage();
+            renderTimers();
+        }
+
+        // تصدير البيانات إلى ملف JSON
+        function exportData() {
+            const payload = {
+                downTimers: downTimers,
+                upTimers: upTimers,
+                notes: userNotes
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
+            const anchor = document.createElement('a');
+            anchor.setAttribute("href", dataStr);
+            anchor.setAttribute("download", "my_timers_backup.json");
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            showGlobalNotification('تم تصدير كافة البيانات بنجاح.');
+        }
+
+        // استيراد البيانات من ملف JSON
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.downTimers || parsed.upTimers || parsed.timers || parsed.notes !== undefined) {
+                        downTimers = parsed.downTimers || parsed.timers || [];
+                        upTimers = parsed.upTimers || [];
+                        if (parsed.notes !== undefined) {
+                            userNotes = parsed.notes;
+                            localStorage.setItem('user_quick_notes', userNotes);
+                            initNotes();
+                        }
+                        saveToStorage();
+                        renderTimers();
+                        showGlobalNotification('تم استيراد جميع العدادات والملاحظات بنجاح!');
+                    } else {
+                        showInlineError('downError', 'الملف المختار لا يحتوي على تنسيق بيانات صالح.');
+                    }
+                } catch (err) {
+                    showInlineError('downError', 'حدث خطأ أثناء قراءة الملف.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // إعادة رسم وتحديث كافة العدادات على الصفحة
+        function renderTimers() {
+            const downContainer = document.getElementById('countdownContainer');
+            const upContainer = document.getElementById('countupContainer');
+
+            downContainer.innerHTML = '';
+            upContainer.innerHTML = '';
+
+            const now = Date.now();
+
+            // 1. رسم العدادات التنازلية
+            downTimers.forEach(t => {
+                const diff = t.target - now;
+                const card = document.createElement('div');
+                card.className = 'glass-card p-6 rounded-2xl relative transition hover:border-cyan-500/30';
+
+                if (diff <= 0) {
+                    if (!t.alerted) {
+                        t.alerted = true;
+                        saveToStorage();
+                        playAlarm(t.soundType, t.customAudio);
+                    }
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-lg font-bold text-white">${t.title}</h3>
+                            <button onclick="deleteDownTimer(${t.id})" class="btn-delete w-9 h-9 rounded-full flex items-center justify-center font-bold cursor-pointer">✕</button>
+                        </div>
+                        <div class="text-center py-4 space-y-1">
+                            <div class="text-xl md:text-2xl font-black text-red-500 drop-shadow-[0_0_15px_rgba(255,75,92,0.4)]">انتهى الوقت المحدد!</div>
+                            <div class="text-xs text-slate-400">التنبيه صوتي وداخل الصفحة مباشرة.</div>
+                        </div>
+                    `;
+                } else {
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-white">${t.title}</h3>
+                            <button onclick="deleteDownTimer(${t.id})" class="btn-delete w-9 h-9 rounded-full flex items-center justify-center font-bold cursor-pointer">✕</button>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2 md:gap-3 text-center">
+                            <div class="bg-slate-950/80 border border-white/5 p-3 rounded-xl">
+                                <div class="text-2xl md:text-3xl font-black text-gradient-cyan">${days}</div>
+                                <div class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">أيام</div>
+                            </div>
+                            <div class="bg-slate-950/80 border border-white/5 p-3 rounded-xl">
+                                <div class="text-2xl md:text-3xl font-black text-gradient-cyan">${hours}</div>
+                                <div class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">ساعات</div>
+                            </div>
+                            <div class="bg-slate-950/80 border border-white/5 p-3 rounded-xl">
+                                <div class="text-2xl md:text-3xl font-black text-gradient-cyan">${minutes}</div>
+                                <div class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">دقائق</div>
+                            </div>
+                            <div class="bg-slate-950/80 border border-white/5 p-3 rounded-xl">
+                                <div class="text-2xl md:text-3xl font-black text-gradient-cyan">${seconds}</div>
+                                <div class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">ثواني</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                downContainer.appendChild(card);
+            });
+
+            // 2. رسم العدادات التصاعدية (الصمود)
+            upTimers.forEach(t => {
+                const diff = Math.max(0, now - t.start);
+                const card = document.createElement('div');
+                card.className = 'glass-card p-6 rounded-2xl relative border-r-4 border-r-emerald-500 hover:border-emerald-500/40 transition';
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-white">${t.title} <span class="text-xs font-normal text-emerald-400">(فترة الصمود)</span></h3>
+                        <button onclick="deleteUpTimer(${t.id})" class="btn-delete w-9 h-9 rounded-full flex items-center justify-center font-bold cursor-pointer">✕</button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 md:gap-3 text-center">
+                        <div class="bg-slate-950/80 border border-white/5 p-3 rounded-xl">
+                            <div class="text-2xl md:text-3xl font-black text-gradient-green">${days}</div>
+                            <div class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">أيام صمود</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-white/5 p-3 rounded-xl">
+                            <div class="text-2xl md:text-3xl font-black text-gradient-green">${hours}</div>
+                            <div class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">ساعات</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-white/5 p-3 rounded-xl">
+                            <div class="text-2xl md:text-3xl font-black text-gradient-green">${minutes}</div>
+                            <div class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">دقائق</div>
+                        </div>
+                        <div class="bg-slate-950/80 border border-white/5 p-3 rounded-xl">
+                            <div class="text-2xl md:text-3xl font-black text-gradient-green">${seconds}</div>
+                            <div class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-wider mt-1">ثواني</div>
+                        </div>
+                    </div>
+                `;
+                upContainer.appendChild(card);
+            });
+        }
+
+        // قائمة حِكم أوفلاين متنوعة عند عدم توفر الإنترنت
+        const offlineQuotes = [
+            "النجاح ليس عدم التعثر، بل القيام في كل مرة تسقط فيها.",
+            "الصبر مفتاح الفرج، والصمود طريق الإنجاز العظيم.",
+            "الانضباط هو الجسر بين الأهداف والتحقيق.",
+            "أفضل وقت للبدء كان الأمس، والوقت الثاني الأفضل هو الآن.",
+            "لا تقارن نفسك بالآخرين، قارن نفسك بما كنت عليه بالماضي.",
+            "خطوة صغيرة كل يوم تقودك إلى نتائج كبيرة بمرور الوقت.",
+            "العزيمة والقوة لا تأتيان من الجسد، بل من الإرادة الصلبة.",
+            "كل يوم هو فرصة جديدة لكتابة فصل أفضل في حياتك.",
+            "ما تفعله اليوم يحدد من ستكون عليه غداً.",
+            "التحديات هي ما يجعل الحياة ممتعة، والتغلب عليها هو ما يجعلها ذات معنى.",
+            "الاستمرارية هي سر التميز الحقيقي.",
+            "من لا يتقدم كل يوم، يتراجع كل يوم.",
+            "عقلك هو أصل قوتك، افترس الصعاب بإرادتك.",
+            "لا تنتظر الفرصة المناسبة، بل اصنعها بنفسك."
+        ];
+
+        // دالة جلب الحكم (أونلاين متجدد دائماً أو أوفلاين)
+        async function fetchNewQuote() {
+            const quoteEl = document.getElementById('quoteText');
+            if (!quoteEl) return;
+
+            quoteEl.innerText = "جاري جلب إلهام جديد...";
+
+            if (navigator.onLine) {
+                try {
+                    const res = await fetch('https://dummyjson.com/quotes/random?' + Date.now());
+                    if (res.ok) {
+                        const data = await res.json();
+                        quoteEl.innerText = `"${data.quote}" — ${data.author}`;
+                        return;
+                    }
+                } catch (e) {
+                    // في حال تعذر الاتصال يتم الانتقال للأوفلاين تلقائياً
+                }
+            }
+            
+            const randomIndex = Math.floor(Math.random() * offlineQuotes.length);
+            quoteEl.innerText = `"${offlineQuotes[randomIndex]}"`;
+        }
+
+        // محاكاة تساقط الثلج والمؤثرات الضبابية السحرية
+        function initSnowEffect() {
+            const canvas = document.getElementById('snowCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const numFlakes = 45;
+            const flakes = [];
+
+            for (let i = 0; i < numFlakes; i++) {
+                flakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.5 + 0.8,
+                    speedY: Math.random() * 0.7 + 0.3,
+                    speedX: Math.random() * 0.4 - 0.2,
+                    opacity: Math.random() * 0.6 + 0.2
+                });
+            }
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < numFlakes; i++) {
+                    const f = flakes[i];
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = "rgba(0, 242, 254, 0.5)";
+                    ctx.fill();
+
+                    f.y += f.speedY;
+                    f.x += f.speedX;
+
+                    if (f.y > canvas.height) {
+                        f.y = -10;
+                        f.x = Math.random() * canvas.width;
+                    }
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+
+        // تشغيل جميع الوظائف فور تحميل الصفحة بالكامل
+        window.onload = function() {
+            setInitialDateTime();
+            initNotes();
+            renderTimers();
+            fetchNewQuote();
+            initSnowEffect();
+            setInterval(renderTimers, 1000);
+        };
+    </script>
+</body>
+</html>
