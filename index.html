@@ -309,12 +309,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
             </select>
           </label>
         </div>
-        <div class="presets">
-          <span class="hint">أضف بسرعة:</span>
-          <button class="btn" type="button" data-preset="3600000">بعد ساعة</button>
-          <button class="btn" type="button" data-preset="86400000">بعد يوم</button>
-          <button class="btn" type="button" data-preset="604800000">بعد أسبوع</button>
+        <div class="form-grid three">
+          <label class="field">أيام من الآن
+            <input type="number" id="dDays" min="0" max="3650" step="1" inputmode="numeric" value="0">
+          </label>
+          <label class="field">ساعات
+            <input type="number" id="dHours" min="0" max="8760" step="1" inputmode="numeric" value="0">
+          </label>
+          <label class="field">دقائق
+            <input type="number" id="dMins" min="0" max="525600" step="1" inputmode="numeric" value="0">
+          </label>
         </div>
+        <p class="hint">حدّد المدة بنفسك، أو اكتب التاريخ والوقت فوق. إذا كتبت مدة، تنحسب من الآن وتغلب على التاريخ.</p>
         <div id="customBox" hidden>
           <label class="field">ملف الصوت (حتى 1.5 ميغابايت، mp3 أو wav أو ogg)
             <input type="file" id="dFile" accept="audio/*">
@@ -1203,8 +1209,9 @@ async function addCountdown() {
   const v = $('#dDate').value;
   const sound = $('#dSound').value;
   if (!title) { showErr(errBox, 'اكتب اسم الموعد أولاً'); $('#dTitle').focus(); return; }
-  const target = fromLocalInput(v);
-  if (!Number.isFinite(target)) { showErr(errBox, 'حدّد تاريخ ووقت الوصول'); return; }
+  const dur = durationMs();
+  const target = dur > 0 ? Date.now() + dur : fromLocalInput(v);
+  if (!Number.isFinite(target)) { showErr(errBox, 'حدّد المدة أو تاريخ ووقت الوصول'); return; }
   if (target <= Date.now()) { showErr(errBox, 'اختر وقتاً في المستقبل'); return; }
 
   let customAudio = null;
@@ -1224,6 +1231,9 @@ async function addCountdown() {
   save();
   $('#dTitle').value = '';
   $('#dDate').value = '';
+  $('#dDays').value = '0';
+  $('#dHours').value = '0';
+  $('#dMins').value = '0';
   $('#dSound').value = 'bell';
   $('#dFile').value = '';
   toggleCustom();
@@ -1418,9 +1428,16 @@ function applyUpdate() {
 $('#btnCheckUpd').addEventListener('click', checkUpdate);
 $('#btnApplyUpd').addEventListener('click', applyUpdate);
 
-document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
-  $('#dDate').value = toLocalInput(Date.now() + Number(b.dataset.preset));
-}));
+// المدة اللي يكتبها المستخدم بالأيام والساعات والدقائق (بالملّي ثانية)
+function durationMs() {
+  const num = id => Math.max(0, Math.floor(Number($('#' + id).value) || 0));
+  return (num('dDays') * 86400 + num('dHours') * 3600 + num('dMins') * 60) * 1000;
+}
+function syncDurationToDate() {
+  const ms = durationMs();
+  if (ms > 0) $('#dDate').value = toLocalInput(Date.now() + ms);
+}
+['dDays', 'dHours', 'dMins'].forEach(id => $('#' + id).addEventListener('input', syncDurationToDate));
 
 /* ---------- الإقلاع ---------- */
 load();
