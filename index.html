@@ -198,8 +198,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
 .menu{position:absolute;top:56px;right:0;width:min(340px,calc(100vw - 28px));max-height:min(76vh,660px);overflow:auto;padding:16px;border-radius:20px;background:var(--panel-solid);border:1px solid var(--line-2);box-shadow:0 24px 60px rgba(0,0,0,.6);display:grid;gap:18px;animation:menuIn .25s ease both}
 .menu[hidden]{display:none}
 [hidden]{display:none!important}
-.dur-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:520px){.dur-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:720px){.form-grid.two{grid-template-columns:1.5fr 1fr}}
+.cd-set{display:grid;gap:10px;min-width:0}
+.cd-head{font-size:13px;font-weight:700;color:var(--muted)}
+.cd-input{display:flex;align-items:flex-start;justify-content:center;gap:4px;min-width:0}
+.cd-box{display:grid;gap:6px;flex:1;min-width:0;text-align:center}
+.cd-box input{width:100%;min-width:0;padding:12px 2px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel-solid);color:var(--gold-2);font-family:var(--display);font-weight:700;font-size:clamp(22px,6.4vw,30px);text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.cd-box input::-webkit-outer-spin-button,.cd-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cd-box input::placeholder{color:var(--line-2)}
+.cd-box input:focus{outline:none;border-color:var(--gold)}
+.cd-box span{font-size:12px;font-weight:700;color:var(--muted)}
+.cd-sep{font-family:var(--display);font-size:26px;color:var(--muted);line-height:1;padding-top:14px}
 .dur-preview{margin:0;font-size:14px;font-weight:700;color:var(--gold-2);background:var(--gold-soft);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;line-height:1.7}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .menu-sec{display:grid;gap:8px;min-width:0}
@@ -296,12 +305,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
       </div>
 
       <form class="panel stack" id="downForm" novalidate>
-        <div class="form-grid three">
+        <div class="form-grid two">
           <label class="field">اسم الموعد أو الهدف
             <input type="text" id="dTitle" maxlength="120" placeholder="مثال: اختبار، سفر، موعد عمل">
-          </label>
-          <label class="field">تاريخ ووقت الوصول
-            <input type="datetime-local" id="dDate">
           </label>
           <label class="field">نغمة التنبيه
             <select id="dSound">
@@ -312,22 +318,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
             </select>
           </label>
         </div>
-        <div class="form-grid dur-grid">
-          <label class="field">أيام
-            <input type="number" id="dDays" min="0" step="1" inputmode="numeric" value="0">
-          </label>
-          <label class="field">ساعات
-            <input type="number" id="dHours" min="0" step="1" inputmode="numeric" value="0">
-          </label>
-          <label class="field">دقائق
-            <input type="number" id="dMins" min="0" step="1" inputmode="numeric" value="0">
-          </label>
-          <label class="field">ثواني
-            <input type="number" id="dSecs" min="0" step="1" inputmode="numeric" value="0">
-          </label>
+        <div class="cd-set" role="group" aria-label="المدة من الآن">
+          <span class="cd-head">المدة من الآن</span>
+          <div class="cd-input" dir="ltr">
+            <label class="cd-box"><input type="number" id="dDays" min="0" step="1" inputmode="numeric" placeholder="00"><span>أيام</span></label>
+            <b class="cd-sep">/</b>
+            <label class="cd-box"><input type="number" id="dHours" min="0" step="1" inputmode="numeric" placeholder="00"><span>ساعات</span></label>
+            <b class="cd-sep">/</b>
+            <label class="cd-box"><input type="number" id="dMins" min="0" step="1" inputmode="numeric" placeholder="00"><span>دقائق</span></label>
+            <b class="cd-sep">/</b>
+            <label class="cd-box"><input type="number" id="dSecs" min="0" step="1" inputmode="numeric" placeholder="00"><span>ثواني</span></label>
+          </div>
         </div>
         <p class="dur-preview" id="durPreview" hidden></p>
-        <p class="hint">حدّد المدة من الآن، أو اكتب التاريخ والوقت مباشرة. إذا كتبت مدة، تغلب على التاريخ.</p>
+        <p class="hint">اكتب المدة من الآن: أيام / ساعات / دقائق / ثواني. الخانة الفاضية تعتبر صفر.</p>
         <div id="customBox" hidden>
           <label class="field">ملف الصوت (حتى 1.5 ميغابايت، mp3 أو wav أو ogg)
             <input type="file" id="dFile" accept="audio/*">
@@ -1213,12 +1217,11 @@ async function addCountdown() {
   getCtx();
   const errBox = $('#dErr');
   const title = $('#dTitle').value.trim();
-  const v = $('#dDate').value;
   const sound = $('#dSound').value;
   if (!title) { showErr(errBox, 'اكتب اسم الموعد أولاً'); $('#dTitle').focus(); return; }
   const dur = durationMs();
-  const target = dur > 0 ? Date.now() + dur : fromLocalInput(v);
-  if (!Number.isFinite(target)) { showErr(errBox, 'حدّد المدة أو تاريخ ووقت الوصول'); return; }
+  if (dur <= 0) { showErr(errBox, 'حدّد المدة: أيام أو ساعات أو دقائق أو ثواني'); return; }
+  const target = Date.now() + dur;
   if (target <= Date.now()) { showErr(errBox, 'اختر وقتاً في المستقبل'); return; }
 
   let customAudio = null;
@@ -1237,11 +1240,7 @@ async function addCountdown() {
   state.countdowns.push({ id: uid(), title: title.slice(0, 120), target, created: Date.now(), sound, customAudio, done: false });
   save();
   $('#dTitle').value = '';
-  $('#dDate').value = '';
-  $('#dDays').value = '0';
-  $('#dHours').value = '0';
-  $('#dMins').value = '0';
-  $('#dSecs').value = '0';
+  ['dDays', 'dHours', 'dMins', 'dSecs'].forEach(id => { $('#' + id).value = ''; });
   syncDurationToDate();
   $('#dSound').value = 'bell';
   $('#dFile').value = '';
@@ -1459,7 +1458,6 @@ function syncDurationToDate() {
   const ms = durationMs();
   const p = $('#durPreview');
   if (ms > 0) {
-    $('#dDate').value = toLocalInput(Date.now() + ms);
     p.textContent = 'يوصل بعد ' + fmtDuration(ms) + '، يعني ' + new Date(Date.now() + ms).toLocaleString('ar-SA', { dateStyle: 'medium', timeStyle: 'short' });
     p.hidden = false;
   } else {
@@ -1472,7 +1470,6 @@ function syncDurationToDate() {
 load();
 const boot = Date.now();
 state.countups.forEach(t => { if (t.seen == null) t.seen = achieved(Math.floor((boot - t.start) / DAY)); });
-$('#dDate').min = toLocalInput(boot);
 dailyQuote();
 applyFx();
 paintProfile();
