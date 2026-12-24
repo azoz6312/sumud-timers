@@ -249,6 +249,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
         <button class="swatch" type="button" data-pal="teal" style="--c:#4fd1c5" aria-label="فيروزي"></button>
       </div>
     </section>
+    <section class="menu-sec">
+      <h3>التحديثات</h3>
+      <button class="btn" id="btnCheckUpd" type="button">التأكد من آخر إصدار</button>
+      <p class="menu-note" id="updNote" aria-live="polite" hidden></p>
+      <button class="btn" id="btnApplyUpd" type="button" hidden>تحديث الآن</button>
+    </section>
   </div>
 </div>
 <div class="aurora" aria-hidden="true"></div>
@@ -1356,6 +1362,47 @@ function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute('aria-expande
 menuBtn.addEventListener('click', e => { e.stopPropagation(); setMenu(menu.hidden); });
 document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+// ===== التحديثات =====
+// رقم هذه النسخة. ارفعه مع كل تحديث، ويكون نفس الرقم في version.json
+const PAGE_VERSION = 2;
+const LIVE_URL = 'https://azoz6312.github.io/sumud-timers/';
+const VERSION_URL = LIVE_URL + 'version.json';
+let pendingVersion = 0;
+function setUpdNote(t) { const n = $('#updNote'); n.textContent = t; n.hidden = false; }
+async function checkUpdate() {
+  const btn = $('#btnCheckUpd');
+  btn.disabled = true;
+  setUpdNote('جاري التأكد...');
+  try {
+    const r = await fetch(VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('bad status');
+    const j = await r.json();
+    const remote = Number(j.version) || 0;
+    if (remote > PAGE_VERSION) {
+      pendingVersion = remote;
+      setUpdNote('فيه تحديث جديد (الإصدار ' + remote + '). ' + (j.message || ''));
+      $('#btnApplyUpd').hidden = false;
+    } else {
+      setUpdNote('أنت على آخر إصدار (' + PAGE_VERSION + ').');
+      $('#btnApplyUpd').hidden = true;
+    }
+  } catch (e) {
+    setUpdNote('ما قدرت أتأكد. تأكد إن فيه نت وجرّب مرة ثانية.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+function applyUpdate() {
+  // داخل التطبيق: نبلّغ التطبيق يفتح الصفحة المحدّثة ويحفظ الاختيار
+  if (window.Android && typeof window.Android.acceptUpdate === 'function') {
+    window.Android.acceptUpdate(pendingVersion);
+  } else {
+    location.href = LIVE_URL;
+  }
+}
+$('#btnCheckUpd').addEventListener('click', checkUpdate);
+$('#btnApplyUpd').addEventListener('click', applyUpdate);
 
 document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
   $('#dDate').value = toLocalInput(Date.now() + Number(b.dataset.preset));
