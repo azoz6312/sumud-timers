@@ -694,6 +694,7 @@ function fxFrame() {
 }
 
 function finish(t) {
+  cancelNative(t);
   celebrate();
   playSound(t.sound, t.customAudio);
   notify(t.title);
@@ -1025,9 +1026,10 @@ function buildDown(t) {
         if (t.created >= target) t.created = Date.now() - 1000;
         t.done = false;
       }
-      save(); render(); toast('تم حفظ التعديل');
+      cancelNative(t); save(); scheduleNative(t); render(); toast('تم حفظ التعديل');
     },
     () => {
+      cancelNative(t);
       state.countdowns = state.countdowns.filter(x => x !== t);
       save(); render(); toast('تم حذف الموعد');
     });
@@ -1237,8 +1239,12 @@ async function addCountdown() {
     Notification.requestPermission().catch(() => {});
   }
 
-  state.countdowns.push({ id: uid(), title: title.slice(0, 120), target, created: Date.now(), sound, customAudio, done: false });
+  const nb = nativeNotifier();
+  if (nb && typeof nb.askPermission === 'function') { try { nb.askPermission(); } catch (e) {} }
+  const item = { id: uid(), title: title.slice(0, 120), target, created: Date.now(), sound, customAudio, done: false };
+  state.countdowns.push(item);
   save();
+  scheduleNative(item);
   $('#dTitle').value = '';
   ['dDays', 'dHours', 'dMins', 'dSecs'].forEach(id => { $('#' + id).value = ''; });
   syncDurationToDate();
@@ -1466,8 +1472,27 @@ function syncDurationToDate() {
 }
 ['dDays', 'dHours', 'dMins', 'dSecs'].forEach(id => $('#' + id).addEventListener('input', syncDurationToDate));
 
+/* ---------- التنبيه حتى والتطبيق مسكّر (يشتغل داخل تطبيق الجوال فقط) ---------- */
+function nativeNotifier() {
+  return (window.AndroidNotify && typeof window.AndroidNotify.schedule === 'function') ? window.AndroidNotify : null;
+}
+function scheduleNative(t) {
+  const n = nativeNotifier();
+  if (!n || t.done || !(t.target > Date.now())) return;
+  try { n.schedule(String(t.id), String(t.title), Number(t.target)); } catch (e) {}
+}
+function cancelNative(t) {
+  const n = nativeNotifier();
+  if (!n) return;
+  try { n.cancel(String(t.id)); } catch (e) {}
+}
+function syncNativeAll() {
+  state.countdowns.forEach(t => (t.done ? cancelNative(t) : scheduleNative(t)));
+}
+
 /* ---------- الإقلاع ---------- */
 load();
+syncNativeAll();
 const boot = Date.now();
 state.countups.forEach(t => { if (t.seen == null) t.seen = achieved(Math.floor((boot - t.start) / DAY)); });
 dailyQuote();
