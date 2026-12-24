@@ -197,6 +197,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
 .avatar-btn[aria-expanded=true]{border-color:var(--gold)}
 .menu{position:absolute;top:56px;right:0;width:min(340px,calc(100vw - 28px));max-height:min(76vh,660px);overflow:auto;padding:16px;border-radius:20px;background:var(--panel-solid);border:1px solid var(--line-2);box-shadow:0 24px 60px rgba(0,0,0,.6);display:grid;gap:18px;animation:menuIn .25s ease both}
 .menu[hidden]{display:none}
+[hidden]{display:none!important}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .menu-sec{display:grid;gap:8px;min-width:0}
 .menu h3{margin:0;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}
@@ -244,13 +245,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
       <h3>لون الخلفية</h3>
       <div class="swatches">
         <button class="swatch" type="button" data-bg="#070a12" style="--c:#070a12" aria-label="ليلي"></button>
-        <button class="swatch" type="button" data-bg="#0b0b0f" style="--c:#0b0b0f" aria-label="فحمي"></button>
-        <button class="swatch" type="button" data-bg="#06161a" style="--c:#06161a" aria-label="أخضر داكن"></button>
-        <button class="swatch" type="button" data-bg="#150a1f" style="--c:#150a1f" aria-label="بنفسجي داكن"></button>
-        <button class="swatch" type="button" data-bg="#0a1230" style="--c:#0a1230" aria-label="أزرق ليلي"></button>
+        <button class="swatch" type="button" data-bg="#1a1f2e" style="--c:#1a1f2e" aria-label="رمادي أزرق"></button>
+        <button class="swatch" type="button" data-bg="#0b2a2e" style="--c:#0b2a2e" aria-label="تيل داكن"></button>
+        <button class="swatch" type="button" data-bg="#2a1433" style="--c:#2a1433" aria-label="بنفسجي داكن"></button>
+        <button class="swatch" type="button" data-bg="#2b1d0e" style="--c:#2b1d0e" aria-label="بني دافئ"></button>
       </div>
       <label class="field">لون مخصص<input type="color" id="bgPick" value="#070a12"></label>
       <p class="menu-note" id="bgNote" hidden>اختار لون غامق حتى يبقى النص واضح.</p>
+      <p class="menu-note">إذا ما تشوف التغيير، أطفئ <b>شفق قطبي</b> من المؤثرات، لأنه يغطي الخلفية.</p>
     </section>
     <section class="menu-sec">
       <h3>التحديثات</h3>
