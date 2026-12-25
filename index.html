@@ -318,9 +318,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
           <small class="prayer-city" id="prCity"></small>
           <h2 class="prayer-next" id="prNext">جاري التحميل...</h2>
         </div>
-        <label class="prayer-pick">المدينة
-          <select id="prSel"></select>
-        </label>
       </div>
       <div class="prayer-count" id="prCount" dir="ltr">--:--:--</div>
       <p class="prayer-note" id="prNote" hidden></p>
@@ -1433,7 +1430,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
 // ===== التحديثات =====
 // رقم هذه النسخة. ارفعه مع كل تحديث، ويكون نفس الرقم في version.json
-const PAGE_VERSION = 5;
+const PAGE_VERSION = 6;
 const LIVE_URL = 'https://azoz6312.github.io/sumud-timers/';
 const VERSION_URL = LIVE_URL + 'version.json';
 let pendingVersion = 0;
@@ -1520,22 +1517,15 @@ function syncNativeAll() {
   state.countdowns.forEach(t => (t.done ? cancelNative(t) : scheduleNative(t)));
 }
 
-/* ---------- أوقات الصلاة (من api.aladhan.com، طريقة أم القرى) ---------- */
-const PRAYER_CITIES = [
-  { name: 'المدينة المنورة', city: 'Madinah', country: 'Saudi Arabia' },
-  { name: 'مكة المكرمة', city: 'Makkah', country: 'Saudi Arabia' },
-  { name: 'الرياض', city: 'Riyadh', country: 'Saudi Arabia' },
-  { name: 'جدة', city: 'Jeddah', country: 'Saudi Arabia' },
-  { name: 'الدمام', city: 'Dammam', country: 'Saudi Arabia' },
-  { name: 'القاهرة', city: 'Cairo', country: 'Egypt' },
-  { name: 'دبي', city: 'Dubai', country: 'United Arab Emirates' }
-];
+/* ---------- أوقات الصلاة (من api.aladhan.com حسب إحداثيات المدينة، طريقة أم القرى) ---------- */
+// المدينة الوحيدة حالياً: عرعر (إحداثيات دقيقة لجلب أوقات الصلاة بالموقع)
+const PRAYER_CITY = { name: 'عرعر', key: 'arar', lat: 30.9753, lng: 41.0381 };
 const PRAYERS = [['Fajr', 'الفجر'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
 const PRAYER_KEY = 'timers_prayer_cache';
-const PRAYER_CITY_KEY = 'timers_prayer_city';
-let prayerCity = PRAYER_CITIES[0];
+const prayerCity = PRAYER_CITY;
 let prayerDays = {};
 let prayerLoading = false;
+let prayerAt = 0; // وقت آخر جلب ناجح
 const DAY_MS = 86400000;
 function dayKey(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1549,19 +1539,20 @@ function atTime(d, hhmm) {
 function loadPrayerCache() {
   try {
     const c = JSON.parse(localStorage.getItem(PRAYER_KEY) || '{}');
-    prayerDays = c.city === prayerCity.city ? (c.days || {}) : {};
+    prayerDays = c.city === prayerCity.key ? (c.days || {}) : {};
+    prayerAt = c.city === prayerCity.key ? (Number(c.at) || 0) : 0;
   } catch (e) { prayerDays = {}; }
 }
 function savePrayerCache() {
-  try { localStorage.setItem(PRAYER_KEY, JSON.stringify({ city: prayerCity.city, days: prayerDays })); } catch (e) {}
+  try { localStorage.setItem(PRAYER_KEY, JSON.stringify({ city: prayerCity.key, days: prayerDays, at: prayerAt })); } catch (e) {}
 }
-async function fetchPrayerDay(d) {
+async function fetchPrayerDay(d, force) {
   const k = dayKey(d);
-  if (prayerDays[k]) return;
+  if (!force && prayerDays[k]) return;
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const url = 'https://api.aladhan.com/v1/timingsByCity/' + dd + '-' + mm + '-' + d.getFullYear() +
-    '?city=' + encodeURIComponent(prayerCity.city) + '&country=' + encodeURIComponent(prayerCity.country) + '&method=4';
+  const url = 'https://api.aladhan.com/v1/timings/' + dd + '-' + mm + '-' + d.getFullYear() +
+    '?latitude=' + prayerCity.lat + '&longitude=' + prayerCity.lng + '&method=4';
   const r = await fetch(url);
   if (!r.ok) throw new Error('bad status');
   const j = await r.json();
@@ -1584,13 +1575,15 @@ function nextPrayer(now) {
   return { en: 'Fajr', ar: 'الفجر', at: atTime(tmrDate, tmr.Fajr), tomorrow: true };
 }
 function setPrayerNote(t) { const n = $('#prNote'); n.textContent = t; n.hidden = !t; }
-async function loadPrayers() {
+async function loadPrayers(force) {
   loadPrayerCache();
   const now = new Date();
   prayerLoading = true;
   try {
-    await fetchPrayerDay(now);
-    await fetchPrayerDay(new Date(now.getTime() + DAY_MS));
+    await fetchPrayerDay(now, force);
+    await fetchPrayerDay(new Date(now.getTime() + DAY_MS), force);
+    prayerAt = Date.now();
+    savePrayerCache();
     setPrayerNote('');
   } catch (e) {
     setPrayerNote(prayerDays[dayKey(now)]
@@ -1610,7 +1603,8 @@ function paintPrayer() {
     $('#prNext').textContent = 'جاري جلب الأوقات...';
     $('#prCount').textContent = '--:--:--';
   } else {
-    $('#prNext').textContent = 'باقي على صلاة ' + nx.ar + (nx.tomorrow ? ' (بكرة)' : '');
+    const hm = String(nx.at.getHours()).padStart(2, '0') + ':' + String(nx.at.getMinutes()).padStart(2, '0');
+    $('#prNext').textContent = 'باقي على أذان ' + nx.ar + (nx.tomorrow ? ' بكرة' : '') + ' · ' + hm;
     const s = Math.max(0, Math.floor((nx.at - now) / 1000));
     const hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
     $('#prCount').textContent = [hh, mm, ss].map(v => String(v).padStart(2, '0')).join(':');
@@ -1622,27 +1616,19 @@ function paintPrayer() {
     return '<li class="' + (isNext ? 'is-next' : '') + (past ? ' is-past' : '') + '"><span>' + ar + '</span><b>' + t + '</b></li>';
   }).join('');
 }
-function initPrayerCity() {
-  const sel = $('#prSel');
-  sel.innerHTML = PRAYER_CITIES.map((c, i) => '<option value="' + i + '">' + c.name + '</option>').join('');
-  let saved = 0;
-  try { saved = Number(localStorage.getItem(PRAYER_CITY_KEY)) || 0; } catch (e) {}
-  prayerCity = PRAYER_CITIES[saved] || PRAYER_CITIES[0];
-  sel.value = String(PRAYER_CITIES.indexOf(prayerCity));
-  sel.addEventListener('change', () => {
-    prayerCity = PRAYER_CITIES[Number(sel.value)] || PRAYER_CITIES[0];
-    try { localStorage.setItem(PRAYER_CITY_KEY, String(PRAYER_CITIES.indexOf(prayerCity))); } catch (e) {}
-    loadPrayers();
-  });
-}
 
 /* ---------- الإقلاع ---------- */
 load();
 syncNativeAll();
-initPrayerCity();
 loadPrayers();
 setInterval(paintPrayer, 1000);
-setInterval(() => { if (!prayerLoading && !prayerDays[dayKey(new Date())]) loadPrayers(); }, 60000);
+// كل دقيقة: إذا تغيّر اليوم، أو مرّت ست ساعات على آخر جلب، يحدّث الأوقات من الإنترنت تلقائياً
+setInterval(() => {
+  if (prayerLoading) return;
+  const newDay = !prayerDays[dayKey(new Date())];
+  const stale = Date.now() - prayerAt > 6 * HOUR;
+  if (newDay || stale) loadPrayers(true);
+}, 60000);
 const boot = Date.now();
 state.countups.forEach(t => { if (t.seen == null) t.seen = achieved(Math.floor((boot - t.start) / DAY)); });
 dailyQuote();
