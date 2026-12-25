@@ -320,6 +320,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
         </div>
       </div>
       <div class="prayer-count" id="prCount" dir="ltr">--:--:--</div>
+      <label class="chip prayer-tog"><input type="checkbox" id="prNotify"> إشعار على الجوال: عدّ تنازلي دائم، وتنبيه بالصوت عند كل أذان</label>
       <p class="prayer-note" id="prNote" hidden></p>
       <ul class="prayer-list" id="prList"></ul>
     </section>
@@ -1430,7 +1431,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
 // ===== التحديثات =====
 // رقم هذه النسخة. ارفعه مع كل تحديث، ويكون نفس الرقم في version.json
-const PAGE_VERSION = 6;
+const PAGE_VERSION = 7;
 const LIVE_URL = 'https://azoz6312.github.io/sumud-timers/';
 const VERSION_URL = LIVE_URL + 'version.json';
 let pendingVersion = 0;
@@ -1574,6 +1575,23 @@ function nextPrayer(now) {
   if (!tmr) return null;
   return { en: 'Fajr', ar: 'الفجر', at: atTime(tmrDate, tmr.Fajr), tomorrow: true };
 }
+const PRAYER_NOTIFY_KEY = 'timers_prayer_notify';
+function notifyOn() {
+  try { const v = localStorage.getItem(PRAYER_NOTIFY_KEY); return v === null ? true : v === '1'; } catch (e) { return true; }
+}
+// يرسل أوقات اليوم والغد لتطبيق الجوال (إذا كان مفتوحاً داخله) عشان ينبّه حتى لو الصفحة مسكّرة
+function pushPrayersToApp() {
+  const n = window.AndroidPrayer;
+  if (!n || typeof n.setPrayers !== 'function') return;
+  const now = new Date();
+  const slots = [];
+  [now, new Date(now.getTime() + DAY_MS)].forEach(d => {
+    const day = prayerDays[dayKey(d)];
+    if (!day) return;
+    PRAYERS.forEach(([en, ar]) => slots.push({ en, ar, at: atTime(d, day[en]).getTime() }));
+  });
+  try { n.setPrayers(JSON.stringify({ enabled: notifyOn(), city: prayerCity.name, slots })); } catch (e) {}
+}
 function setPrayerNote(t) { const n = $('#prNote'); n.textContent = t; n.hidden = !t; }
 async function loadPrayers(force) {
   loadPrayerCache();
@@ -1592,6 +1610,7 @@ async function loadPrayers(force) {
   } finally {
     prayerLoading = false;
     paintPrayer();
+    pushPrayersToApp();
   }
 }
 function paintPrayer() {
@@ -1620,6 +1639,12 @@ function paintPrayer() {
 /* ---------- الإقلاع ---------- */
 load();
 syncNativeAll();
+const prNotify = $('#prNotify');
+prNotify.checked = notifyOn();
+prNotify.addEventListener('change', () => {
+  try { localStorage.setItem(PRAYER_NOTIFY_KEY, prNotify.checked ? '1' : '0'); } catch (e) {}
+  pushPrayersToApp();
+});
 loadPrayers();
 setInterval(paintPrayer, 1000);
 // كل دقيقة: إذا تغيّر اليوم، أو مرّت ست ساعات على آخر جلب، يحدّث الأوقات من الإنترنت تلقائياً
