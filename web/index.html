@@ -1,6 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لوحة الوقت والصمود</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23f2c15a' stroke-width='6'/%3E%3Cpath d='M32 16v16l11 7' fill='none' stroke='%234fd1c5' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="claude:search" content="عدّاد تنازلي لمواعيدك القادمة وعدّاد تصاعدي لأيام صمودك على العادات. يعرض التاريخ الميلادي والهجري معاً، ويحتفي بالأوسمة عند كل محطة، ويحفظ البيانات على هذا المتصفح مع نسخة احتياطية قابلة للنقل. تصميم ليلي بخطوط عربية مع مؤثرات بصرية اختيارية.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -271,6 +272,36 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
   .stat b{font-size:30px}
   .btn{font-size:15px;padding:11px 18px}
 }
+
+/* ===== شعار، مظهر نهاري، نافذة الحساب (ملف الكمبيوتر فقط) ===== */
+[hidden]{display:none!important}
+.logo{width:64px;height:64px;display:block;margin:0 auto 4px}
+:root[data-theme="light"]{
+  --ink:#f4f1ea;--panel:rgba(255,255,255,.85);--panel-solid:#ffffff;
+  --line:rgba(20,24,40,.09);--line-2:rgba(20,24,40,.18);
+  --text:#161b26;--muted:#5b6476;
+  --gold:#9a6200;--gold-2:#b97a0c;--gold-soft:rgba(154,98,0,.12);
+  --teal:#0d8a81;--teal-2:#0a6d66;--teal-soft:rgba(13,138,129,.12);
+  --rose:#c8374a;--rose-soft:rgba(200,55,74,.1);
+  color-scheme:light;
+}
+:root[data-theme="light"] .aurora,:root[data-theme="light"] #sky{display:none!important}
+:root[data-theme="light"] .clock{text-shadow:none}
+:root[data-theme="light"] .btn-primary,:root[data-theme="light"] .btn-primary:hover{color:#fff}
+:root[data-theme="light"] .avatar-lg{color:#fff}
+:root[data-theme="light"] h1{background:linear-gradient(120deg,var(--gold),var(--gold-2),var(--gold));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent}
+.menu-sec .btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(5,8,14,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal-box{width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--panel-solid);border:1px solid var(--line-2);border-radius:22px;padding:24px;display:grid;gap:16px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-head h2{margin:0;font-family:var(--display);font-size:22px;line-height:1.4}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.tab{border:0;background:transparent;padding:9px;border-radius:10px;font-weight:700;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--gold-soft);color:var(--gold)}
+.suggest{display:flex;flex-wrap:wrap;gap:8px}
+.suggest .btn{padding:6px 12px;font-size:13px}
+.acct{display:grid;gap:12px}
+.acct p{margin:0}
 </style>
 
 <div class="topbar">
@@ -284,8 +315,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
         <span class="avatar-lg" id="avatarLg">✦</span>
         <input type="text" id="pName" maxlength="24" placeholder="اكتب اسمك" aria-label="اسمك">
       </div>
-      <button class="btn" id="btnLogin" type="button">تسجيل الدخول</button>
-      <p class="menu-note" id="loginNote" hidden>الحسابات غير متاحة في هذه النسخة بعد. بياناتك محفوظة على متصفحك، وتقدر تنقلها بالنسخ الاحتياطي من أسفل الصفحة.</p>
+      <button class="btn" id="btnAcct" type="button">تسجيل الدخول أو حساب جديد</button>
+      <p class="menu-note" id="acctNote"></p>
+    </section>
+    <section class="menu-sec">
+      <h3>المظهر</h3>
+      <div class="presets">
+        <button class="btn" type="button" data-theme-pick="dark" aria-pressed="true">ليلي</button>
+        <button class="btn" type="button" data-theme-pick="light" aria-pressed="false">نهاري</button>
+      </div>
     </section>
     <section class="menu-sec">
       <h3>المؤثرات البصرية</h3>
@@ -327,6 +365,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
   <main class="main">
 
     <header class="hero">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke-width="4" style="stroke:var(--gold)"/><path d="M32 16v16l11 7" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--teal)"/><circle cx="32" cy="32" r="3.5" style="fill:var(--gold)"/></svg>
       <h1>لوحة الوقت والصمود</h1>
       <div class="clock" id="clock" dir="ltr">--:--:--</div>
       <p class="greet" id="greet" hidden></p>
@@ -479,6 +518,35 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
   </aside>
 </div>
 
+<div class="modal" id="authModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-head">
+      <h2 id="authTitle">تسجيل الدخول</h2>
+      <button class="icon-btn" id="authClose" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="tabs" id="authTabs" role="tablist">
+      <button class="tab" id="tabIn" type="button" role="tab" aria-selected="true">تسجيل دخول</button>
+      <button class="tab" id="tabUp" type="button" role="tab" aria-selected="false">حساب جديد</button>
+    </div>
+    <form class="stack" id="authForm" novalidate>
+      <label class="field">اسم المستخدم
+        <input type="text" id="aUser" maxlength="20" autocomplete="username">
+      </label>
+      <p class="hint" id="aHint" hidden></p>
+      <div class="suggest" id="aSuggest" hidden></div>
+      <label class="field">كلمة المرور (6 أحرف على الأقل)
+        <input type="password" id="aPass" minlength="6" autocomplete="current-password">
+      </label>
+      <p class="msg err" id="aErr" hidden></p>
+      <button class="btn btn-primary" id="aSubmit" type="submit">دخول</button>
+    </form>
+    <div class="acct" id="acctBox" hidden>
+      <p id="acctName"></p>
+      <p class="hint" id="acctSync"></p>
+      <button class="btn btn-danger" id="btnLogout" type="button">تسجيل خروج</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -599,9 +667,22 @@ let state = { countdowns: [], countups: [], notes: '' };
 const cards = new Map();
 let saveWarned = false;
 
+/* ----- تعريفات الحسابات والمظهر (قبل أي استدعاء للحفظ) ----- */
+const SB_URL = 'https://vzanbskpzcjjmhuwzuyd.supabase.co';
+const SB_KEY = 'sb_publishable_2K45VD6Rt3u90vsJBZ_UpQ_SICu91jX';
+const SESSION_KEY = 'sumud_session';
+const THEME_KEY = 'timers_theme';
+const UNAME_RE = /^[\u0600-\u06FFA-Za-z0-9_]{2,20}$/;
+let session = null;
+try { session = JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch (e) {}
+let cloudReady = false, cloudTimer = null;
+let authMode = 'in', nameTimer = null;
+const authModal = $('#authModal');
+
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsJSON(k) { try { return JSON.parse(lsGet(k)); } catch (e) { return null; } }
 function save() {
+  cloudQueue();
   try {
     localStorage.setItem(KEY, JSON.stringify({ v: 2, countdowns: state.countdowns, countups: state.countups, notes: state.notes }));
   } catch (e) {
@@ -1436,7 +1517,7 @@ function bgLum(hex) {
 function applyBg(hex) {
   const ok = /^#[0-9a-f]{6}$/i.test(hex || '') && bgLum(hex) < 0.22;
   const c = ok ? hex.toLowerCase() : '#070a12';
-  document.documentElement.style.setProperty('--ink', c);
+  if (document.documentElement.dataset.theme !== 'light') document.documentElement.style.setProperty('--ink', c);
   $('#bgPick').value = c;
   document.querySelectorAll('[data-bg]').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.bg === c)));
 }
@@ -1451,7 +1532,7 @@ $('#bgPick').addEventListener('input', e => {
   $('#bgNote').hidden = dark;
   if (dark) { profile.bg = v; saveProfile(); applyBg(v); }
 });
-$('#btnLogin').addEventListener('click', () => { const n = $('#loginNote'); n.hidden = !n.hidden; });
+// زر الحساب ينربط في قسم الحسابات بالأسفل
 
 const menuBtn = $('#menuBtn'), menu = $('#menu');
 function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); }
@@ -1694,6 +1775,262 @@ render();
 save();
 tick();
 setInterval(tick, 1000);
+
+/* ===== الحسابات: تسجيل الدخول باسم المستخدم، وحفظ البيانات على الحساب ===== */
+
+function setSession(s) {
+  session = s;
+  try { if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); } catch (e) {}
+}
+function arMsg(m) {
+  m = String(m || '');
+  if (/[\u0600-\u06FF]/.test(m)) return m;
+  if (/Invalid login/i.test(m)) return 'اسم المستخدم أو كلمة المرور غير صحيحة';
+  if (/already registered|already exists|duplicate/i.test(m)) return 'هذا الاسم مستخدم، جرّب اسم ثاني';
+  if (/at least 6/i.test(m)) return 'كلمة المرور لازم تكون 6 أحرف على الأقل';
+  if (/confirm/i.test(m)) return 'لازم تطفي خيار Confirm email في Supabase';
+  if (/fetch|network|Failed/i.test(m)) return 'ما قدرنا نوصل للسيرفر، تأكد من النت';
+  return 'صار خطأ، حاول مرة ثانية';
+}
+// طلب للسيرفر: كل الطلبات تمر من هنا
+async function sb(path, o = {}) {
+  const headers = { apikey: SB_KEY, Authorization: 'Bearer ' + (o.token || SB_KEY) };
+  if (o.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (o.prefer) headers.Prefer = o.prefer;
+  const res = await fetch(SB_URL + path, {
+    method: o.method || 'GET', headers,
+    body: o.body !== undefined ? JSON.stringify(o.body) : undefined
+  });
+  const txt = await res.text();
+  let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (!res.ok) throw new Error((data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status));
+  return data;
+}
+function fromTokens(t) {
+  return { access: t.access_token, refresh: t.refresh_token, exp: Math.floor(Date.now() / 1000) + (t.expires_in || 3600), uid: t.user.id, username: '' };
+}
+async function refreshIfNeeded() {
+  if (!session) return false;
+  if (session.exp - Math.floor(Date.now() / 1000) > 120) return true;
+  try {
+    const t = await sb('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh } });
+    const keep = session.username;
+    setSession({ ...fromTokens(t), username: keep });
+    return true;
+  } catch (e) { setSession(null); cloudReady = false; paintAcct(); return false; }
+}
+async function fetchUsername() {
+  if (!session) return;
+  try {
+    const rows = await sb('/rest/v1/profiles?select=username&id=eq.' + session.uid, { token: session.access });
+    if (rows && rows[0]) setSession({ ...session, username: rows[0].username });
+  } catch (e) {}
+}
+function paintAcct() {
+  const btn = $('#btnAcct'), note = $('#acctNote');
+  if (session) {
+    btn.textContent = 'حسابي: ' + (session.username || '');
+    note.textContent = 'دخلت باسم ' + (session.username || 'حسابك') + '. بياناتك تنحفظ على حسابك وتنتقل لأي جهاز.';
+  } else {
+    btn.textContent = 'تسجيل الدخول أو حساب جديد';
+    note.textContent = 'سجّل دخول عشان بياناتك تنتقل لأي جهاز تدخل منه. بدون حساب، تبقى البيانات على هذا المتصفح بس.';
+  }
+}
+function setSync(msg) { const a = $('#acctSync'); if (a) a.textContent = msg; }
+
+function snapshot() { return { v: 2, countdowns: state.countdowns, countups: state.countups, notes: state.notes }; }
+// الحفظ على السحابة: ينتظر ثانية بعد آخر تعديل، ولا يشتغل قبل ما تنحمّل بيانات الحساب
+function cloudQueue() {
+  if (!session || !cloudReady) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(cloudPush, 1200);
+}
+async function cloudPush() {
+  if (!session || !cloudReady) return;
+  try {
+    if (!(await refreshIfNeeded())) return setSync('انتهت الجلسة، سجّل دخول مرة ثانية');
+    await sb('/rest/v1/user_data', {
+      method: 'POST', token: session.access,
+      prefer: 'resolution=merge-duplicates,return=minimal',
+      body: { user_id: session.uid, data: snapshot(), updated_at: new Date().toISOString() }
+    });
+    setSync('تم الحفظ على حسابك ✓');
+  } catch (e) { setSync('تعذّر الحفظ الآن، بيحاول مرة ثانية عند أي تعديل'); }
+}
+// عند الدخول: إذا الحساب فيه بيانات تنزل عندك، وإذا ما فيه تنرفع بياناتك الحالية
+async function cloudLoad() {
+  if (!session) return;
+  if (!(await refreshIfNeeded())) return;
+  try {
+    const rows = await sb('/rest/v1/user_data?select=data&user_id=eq.' + session.uid, { token: session.access });
+    const d = rows && rows[0] && rows[0].data;
+    if (d && (Array.isArray(d.countdowns) || Array.isArray(d.countups))) {
+      state.countdowns = arr(d.countdowns).map(normDown).filter(Boolean);
+      state.countups = arr(d.countups).map(normUp).filter(Boolean);
+      state.notes = typeof d.notes === 'string' ? d.notes : '';
+      cloudReady = true;
+      save();
+      render();
+      setSync('متصل بحسابك. بياناتك تنحفظ تلقائياً ✓');
+    } else {
+      cloudReady = true;
+      await cloudPush();
+    }
+  } catch (e) {
+    cloudReady = false;
+    setSync('تعذّر الاتصال بالحساب، وتقدر تكمل على المتصفح');
+  }
+}
+
+async function signUp(u, p) {
+  const email = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + '@sumud.app';
+  const t = await sb('/auth/v1/signup', { method: 'POST', body: { email, password: p } });
+  if (!t || !t.access_token) throw new Error('confirm');
+  setSession({ ...fromTokens(t), username: u });
+  await sb('/rest/v1/profiles', {
+    method: 'POST', token: session.access, prefer: 'return=minimal',
+    body: { id: session.uid, username: u, login_email: email }
+  });
+}
+async function signIn(u, p) {
+  const email = await sb('/rest/v1/rpc/login_email_for', { method: 'POST', body: { u } });
+  if (!email) throw new Error('Invalid login credentials');
+  const t = await sb('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password: p } });
+  setSession({ ...fromTokens(t), username: u });
+  await fetchUsername();
+}
+
+/* ----- نافذة الحساب ----- */
+function setTabs(m) {
+  authMode = m;
+  $('#tabIn').setAttribute('aria-selected', String(m === 'in'));
+  $('#tabUp').setAttribute('aria-selected', String(m === 'up'));
+  $('#aSubmit').textContent = m === 'in' ? 'دخول' : 'إنشاء الحساب';
+  $('#aPass').setAttribute('autocomplete', m === 'in' ? 'current-password' : 'new-password');
+  $('#authTitle').textContent = m === 'in' ? 'تسجيل الدخول' : 'حساب جديد';
+  $('#aSuggest').hidden = true; $('#aSuggest').replaceChildren();
+  $('#aHint').hidden = true;
+  $('#aErr').hidden = true;
+}
+function openAuth() {
+  setMenu(false);
+  authModal.hidden = false;
+  const logged = !!session;
+  $('#authTabs').hidden = logged;
+  $('#authForm').hidden = logged;
+  $('#acctBox').hidden = !logged;
+  if (logged) {
+    $('#authTitle').textContent = 'حسابك';
+    $('#acctName').textContent = 'اسم المستخدم: ' + (session.username || '-');
+    setSync('بياناتك تنحفظ على حسابك تلقائياً');
+  } else {
+    setTabs(authMode);
+    $('#aUser').focus();
+  }
+}
+function closeAuth() { authModal.hidden = true; }
+
+// يتحقق من الاسم أثناء الكتابة، وإذا كان مأخوذ يقترح أسماء قريبة
+async function checkName() {
+  const u = $('#aUser').value.trim();
+  const hint = $('#aHint'), sug = $('#aSuggest');
+  sug.hidden = true; sug.replaceChildren();
+  if (authMode !== 'up' || !u) { hint.hidden = true; return !!u && authMode !== 'up'; }
+  hint.hidden = false;
+  if (!UNAME_RE.test(u)) { hint.textContent = 'الاسم من 2 إلى 20 حرف: عربي أو إنجليزي أو أرقام أو _'; return false; }
+  try {
+    if (await sb('/rest/v1/rpc/username_available', { method: 'POST', body: { u } })) {
+      hint.textContent = 'الاسم متاح ✓';
+      return true;
+    }
+    hint.textContent = 'الاسم مستخدم. جرّب واحد من هذي:';
+    const picks = [];
+    for (let i = 1; i <= 9 && picks.length < 3; i++) {
+      const c = u + i;
+      if (c.length > 20) break;
+      if (await sb('/rest/v1/rpc/username_available', { method: 'POST', body: { u: c } })) picks.push(c);
+    }
+    picks.forEach(c => {
+      const b = el('button', 'btn', c);
+      b.type = 'button';
+      b.addEventListener('click', () => { $('#aUser').value = c; checkName(); });
+      sug.append(b);
+    });
+    sug.hidden = !picks.length;
+    return false;
+  } catch (e) {
+    hint.textContent = 'ما قدرنا نتحقق من الاسم الحين';
+    return false;
+  }
+}
+
+$('#btnAcct').addEventListener('click', openAuth);
+$('#tabIn').addEventListener('click', () => setTabs('in'));
+$('#tabUp').addEventListener('click', () => setTabs('up'));
+$('#authClose').addEventListener('click', closeAuth);
+authModal.addEventListener('click', e => { if (e.target === authModal) closeAuth(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !authModal.hidden) closeAuth(); });
+$('#aUser').addEventListener('input', () => { clearTimeout(nameTimer); nameTimer = setTimeout(checkName, 500); });
+
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('#aUser').value.trim(), p = $('#aPass').value;
+  const err = $('#aErr'), btn = $('#aSubmit');
+  err.hidden = true;
+  btn.disabled = true;
+  try {
+    if (!UNAME_RE.test(u)) throw new Error('الاسم من 2 إلى 20 حرف');
+    if (p.length < 6) throw new Error('at least 6');
+    if (authMode === 'up') {
+      if (!(await checkName())) throw new Error('الاسم مستخدم أو غير صالح');
+      await signUp(u, p);
+      toast('تم إنشاء حسابك. بياناتك الحالية انحفظت عليه');
+    } else {
+      await signIn(u, p);
+      toast('أهلاً ' + (session.username || u));
+    }
+    paintAcct();
+    closeAuth();
+    $('#aPass').value = '';
+    await cloudLoad();
+  } catch (e2) {
+    err.hidden = false;
+    err.textContent = arMsg(e2.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#btnLogout').addEventListener('click', async () => {
+  try { if (session) await sb('/auth/v1/logout', { method: 'POST', token: session.access }); } catch (e) {}
+  setSession(null);
+  cloudReady = false;
+  paintAcct();
+  closeAuth();
+  toast('تم تسجيل الخروج. بياناتك تبقى على هذا المتصفح');
+});
+
+/* ----- المظهر: ليلي أو نهاري ----- */
+function applyTheme(t) {
+  t = t === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  if (t === 'light') document.documentElement.style.removeProperty('--ink');
+  else applyBg(profile.bg);
+  document.querySelectorAll('[data-theme-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themePick === t)));
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+}
+document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themePick)));
+
+/* ----- عند فتح الصفحة ----- */
+let savedTheme = 'dark';
+try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+applyTheme(savedTheme);
+paintAcct();
+if (session) {
+  fetchUsername().then(paintAcct);
+  cloudLoad();
+}
 })();
 </script>
 </body></html>
