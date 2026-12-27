@@ -277,12 +277,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;bo
 [hidden]{display:none!important}
 .logo{width:64px;height:64px;display:block;margin:0 auto 4px}
 :root[data-theme="light"]{
-  --ink:#f4f1ea;--panel:rgba(255,255,255,.85);--panel-solid:#ffffff;
-  --line:rgba(20,24,40,.09);--line-2:rgba(20,24,40,.18);
-  --text:#161b26;--muted:#5b6476;
-  --gold:#9a6200;--gold-2:#b97a0c;--gold-soft:rgba(154,98,0,.12);
-  --teal:#0d8a81;--teal-2:#0a6d66;--teal-soft:rgba(13,138,129,.12);
-  --rose:#c8374a;--rose-soft:rgba(200,55,74,.1);
+  --ink:#e9ecf1;--panel:rgba(248,249,251,.92);--panel-solid:#f7f8fa;
+  --line:rgba(30,40,60,.09);--line-2:rgba(30,40,60,.16);
+  --text:#252c39;--muted:#6a7486;
+  --gold:#8a6420;--gold-2:#a27a31;--gold-soft:rgba(138,100,32,.10);
+  --teal:#3a7f7a;--teal-2:#2f6a66;--teal-soft:rgba(58,127,122,.10);
+  --rose:#b5505d;--rose-soft:rgba(181,80,93,.09);
   color-scheme:light;
 }
 :root[data-theme="light"] .aurora,:root[data-theme="light"] #sky{display:none!important}
@@ -632,7 +632,8 @@ const fromLocalInput = v => v ? new Date(v).getTime() : NaN;
 const fmtG = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const fmtDT = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const fmtH = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
-const fmtClock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+// ساعة 12 ساعة مع ص / م
+const fmtClock = { format: t => { const d = new Date(t); const h = d.getHours(); return pad(h % 12 || 12) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' ' + (h < 12 ? 'ص' : 'م'); } };
 const hijri = ms => { try { return fmtH.format(ms); } catch (e) { return ''; } };
 
 /* ---------- المؤثرات البصرية (اختيارية، تُحفظ على المتصفح) ---------- */
